@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Creamy Creations – Handcrafted Custom Cakes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --cream:#FDF6EF; --blush:#F5C6C6; --rose:#E8929E; --deep:#C0617A;
+      --dark:#5C2D3E; --warm:#F9EBE0; --white:#FFFAF7; --muted:#9A7080;
+      --text:#4A2535; --gold:#C9A96E;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family:'Jost',sans-serif; background:var(--cream); color:var(--text); overflow-x:hidden; cursor:none; }
+
+    /* CURSOR */
+    #cursor { width:10px;height:10px;background:var(--deep);border-radius:50%;position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%);transition:width .3s,height .3s,background .3s; }
+    #cursor-ring { width:36px;height:36px;border:1.5px solid var(--rose);border-radius:50%;position:fixed;z-index:9998;pointer-events:none;transform:translate(-50%,-50%);transition:width .3s,height .3s; }
+
+    /* NOISE */
+    body::before { content:'';position:fixed;inset:0;z-index:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;opacity:.5; }
+
+
+
+    /* NAV */
+    nav { position:fixed;top:0;width:100%;z-index:100;padding:1.1rem 3rem;display:flex;align-items:center;justify-content:space-between;background:rgba(253,246,239,.9);backdrop-filter:blur(16px);border-bottom:1px solid rgba(232,146,158,.15);transition:padding .3s; }
+    nav.scrolled { padding:.75rem 3rem; }
+    .nav-logo { display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--deep);text-decoration:none;flex-shrink:0;transition:all .25s; }
+    .nav-logo:hover { background:var(--deep); }
+    .nav-logo:hover .logo-c { stroke:#fff; }
+    .nav-links { display:flex;gap:2rem;list-style:none; }
+    .nav-links a { font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .25s;font-weight:500; }
+    .nav-links a:hover { color:var(--deep); }
+    .nav-cta { background:var(--deep);color:#fff!important;padding:.5rem 1.3rem;border-radius:40px;transition:background .25s!important; }
+    .nav-cta:hover { background:var(--dark)!important; }
+
+    /* HERO */
+    #hero { min-height:100vh;display:grid;grid-template-columns:1fr 50%;position:relative;overflow:hidden;background:var(--cream); }
+
+    /* Left panel */
+    .hero-left { display:flex;flex-direction:column;justify-content:flex-end;padding:0 4rem 4.5rem;padding-top:9rem;position:relative;z-index:2; }
+    .hero-label { font-size:.62rem;letter-spacing:.32em;text-transform:uppercase;color:var(--rose);margin-bottom:2.2rem;animation:fadeUp .7s ease both; }
+
+    /* Big display title */
+    .hero-display { animation:fadeUp .8s .1s ease both;line-height:1;position:relative;display:inline-block; }
+    .hero-d1 {
+      display:block;
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(5rem,11vw,9.5rem);
+      font-weight:300;
+      font-style:italic;
+      color:transparent;
+      -webkit-text-stroke:1.5px var(--dark);
+      letter-spacing:-.01em;
+      line-height:.95;
+    }
+    .hero-d2 {
+      display:block;
+      font-family:'Dancing Script',cursive;
+      font-size:clamp(4rem,9vw,7.8rem);
+      color:var(--dark);
+      line-height:1;
+      margin-top:-.15em;
+      margin-left:.08em;
+    }
+    .hero-by {
+      display:block;
+      font-family:'Dancing Script',cursive;
+      font-size:clamp(.95rem,1.6vw,1.2rem);
+      color:var(--muted);
+      font-weight:500;
+      margin-top:.6rem;
+      margin-left:.5rem;
+      margin-bottom:2.8rem;
+      letter-spacing:.01em;
+    }
+    .hero-by::before {
+      content:'— ';
+      font-family:'Cormorant Garamond',serif;
+      font-style:normal;
+      color:rgba(154,112,128,.5);
+    }
+
+    /* Buttons row — aligned left under heading, no tagline */
+    .hero-btns { display:flex;flex-direction:row;gap:.9rem;align-items:center;animation:fadeUp .9s .25s ease both; }
+
+    /* Marquee strip */
+    .hero-marquee-wrap { position:absolute;bottom:0;left:0;right:0;height:44px;background:var(--deep);overflow:hidden;display:flex;align-items:center; }
+    .hero-marquee { display:flex;gap:0;animation:marqueeScroll 22s linear infinite;white-space:nowrap; }
+    .hero-marquee span { font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(253,246,239,.7);padding:0 2.5rem; }
+    .hero-marquee span.dot { color:rgba(253,246,239,.3);padding:0;letter-spacing:0; }
+    @keyframes marqueeScroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* Right image panel */
+    .hero-right { position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end; }
+    .hero-right-img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center; }
+    .hero-right-overlay { position:absolute;inset:0;background:linear-gradient(to top, rgba(92,45,62,.75) 0%, rgba(92,45,62,.1) 55%, transparent 100%); }
+    .hero-right-content { position:relative;z-index:2;padding:3rem 2.8rem;animation:fadeUp .9s .35s ease both; }
+    .hero-right-tag { font-size:.58rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(253,246,239,.55);margin-bottom:.8rem; }
+    .hero-right-caption { font-family:'Cormorant Garamond',serif;font-size:clamp(1.3rem,2.2vw,1.8rem);font-style:italic;color:rgba(253,246,239,.92);line-height:1.45;font-weight:300;margin-bottom:2rem; }
+    .hero-pill-row { display:flex;flex-wrap:wrap;gap:.5rem; }
+    .hero-pill { font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(253,246,239,.6);border:1px solid rgba(253,246,239,.18);padding:.28rem .75rem;border-radius:3px; }
+
+    /* BTNS */
+    .btn-primary { background:var(--deep);color:#fff;padding:.85rem 2rem;border-radius:40px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;font-family:'Jost',sans-serif;font-weight:500;transition:background .25s,transform .2s; }
+    .btn-primary:hover { background:var(--dark);transform:translateY(-2px); }
+    .btn-outline { border:1.5px solid var(--rose);color:var(--deep);padding:.85rem 2rem;border-radius:40px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;font-family:'Jost',sans-serif;font-weight:500;transition:background .25s,color .25s,transform .2s; }
+    .btn-outline:hover { background:var(--rose);color:#fff;transform:translateY(-2px); }
+
+    /* SHARED */
+    section { position:relative;z-index:1; }
+    .container { max-width:1180px;margin:0 auto;padding:0 2rem; }
+    .section-label { font-size:.67rem;letter-spacing:.28em;text-transform:uppercase;color:var(--rose);margin-bottom:.7rem; }
+    .section-title { font-family:'Dancing Script',cursive;font-size:clamp(2rem,4.5vw,3.2rem);color:var(--dark);line-height:1.15;margin-bottom:.9rem; }
+    .section-body { font-size:.9rem;line-height:1.9;color:var(--muted);font-weight:300; }
+    .divider { text-align:center;padding:.5rem 0;color:var(--blush);font-size:1.2rem;letter-spacing:.6rem; }
+
+    /* HOW IT WORKS */
+    #how { padding:6rem 2rem;background:var(--dark); }
+    .how-header { text-align:center;margin-bottom:4rem; }
+    .how-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:0;max-width:1000px;margin:0 auto; }
+    .how-step { padding:2rem 2rem 2rem;border-right:1px solid rgba(245,198,198,.08); }
+    .how-step:last-child { border-right:none; }
+    .how-num { font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:300;font-style:italic;color:rgba(212, 177, 177, 0.12);line-height:1;margin-bottom:1.2rem;letter-spacing:-.02em; }
+    .how-step h4 { font-family:'Jost',sans-serif;font-size:.8rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(253,246,239,.7);margin-bottom:.6rem; }
+    .how-step p { font-size:.78rem;color:rgba(182, 154, 164, 0.7);line-height:1.75;font-weight:300; }
+
+    /* FEATURED */
+    #featured { padding:6rem 2rem;background:var(--white); }
+    .featured-inner { max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr;gap:4rem;align-items:center; }
+    .featured-img { border-radius:28px;overflow:hidden;background:linear-gradient(135deg,var(--blush),var(--warm));aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:8rem;position:relative; }
+    .featured-badge { position:absolute;top:1.5rem;left:1.5rem;background:var(--deep);color:#fff;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;padding:.35rem .9rem;border-radius:40px;font-weight:500; }
+    .featured-price { font-family:'Cormorant Garamond',serif;font-size:2.5rem;color:var(--deep);font-weight:600;margin:1rem 0 .3rem; }
+    .featured-price span { font-size:1rem;color:var(--muted);font-style:italic; }
+    .featured-desc { font-size:.88rem;color:var(--muted);line-height:1.85;font-weight:300;margin-bottom:1.5rem; }
+
+    /* MENU */
+    #menu { padding:6rem 2rem;background:var(--cream); }
+    .menu-header { text-align:center;margin-bottom:3rem; }
+    .menu-tabs { display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-bottom:3rem; }
+    .tab-btn { padding:.55rem 1.3rem;border-radius:40px;border:1.5px solid rgba(232,146,158,.3);background:transparent;color:var(--muted);font-family:'Jost',sans-serif;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;cursor:pointer;transition:all .25s; }
+    .tab-btn:hover { border-color:var(--rose);color:var(--deep); }
+    .tab-btn.active { background:var(--deep);border-color:var(--deep);color:#fff; }
+    .menu-panel { display:none; }
+    .menu-panel.active { display:block;animation:fadeUp .4s ease; }
+    .menu-panel-inner { max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--white);border-radius:24px;overflow:hidden;border:1px solid rgba(232,146,158,.15);box-shadow:0 20px 60px rgba(192,97,122,.07); }
+    .menu-panel-inner.single { grid-template-columns:1fr; }
+    .menu-col { padding:2.5rem; }
+    .menu-col:first-child:not(:last-child) { border-right:1px solid rgba(232,146,158,.12); }
+    .menu-panel-title { font-family:'Jost',sans-serif;font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--rose);margin-bottom:1.8rem;padding-bottom:.8rem;border-bottom:1px solid rgba(232,146,158,.15); }
+    .menu-item { display:flex;justify-content:space-between;align-items:flex-start;padding:1rem 0;border-bottom:1px dashed rgba(232,146,158,.15);gap:1rem; }
+    .menu-item:last-child { border-bottom:none; }
+    .item-name { font-size:.88rem;font-weight:500;color:var(--text);margin-bottom:.2rem; }
+    .item-desc { font-size:.75rem;color:var(--muted);line-height:1.55;font-weight:300; }
+    .item-price { font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--deep);font-weight:600;white-space:nowrap; }
+    .menu-note-bar { max-width:1000px;margin:1.2rem auto 0;background:rgba(201,169,110,.08);border:1px solid rgba(201,169,110,.2);border-radius:12px;padding:.8rem 1.5rem;font-size:.74rem;color:var(--gold);letter-spacing:.05em;text-align:center; }
+
+    /* GALLERY */
+    #gallery { padding:6rem 0;background:var(--cream);overflow:hidden; }
+    .gallery-header { display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:3rem;flex-wrap:wrap;gap:1rem;padding:0 4rem; }
+    .gallery-scroll-track { display:flex;gap:1.2rem;padding:0 4rem;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;cursor:grab; }
+    .gallery-scroll-track::-webkit-scrollbar { display:none; }
+    .gallery-scroll-track:active { cursor:grabbing; }
+    .g-card { flex-shrink:0;border-radius:16px;overflow:hidden;position:relative; }
+    .g-card:nth-child(odd) { width:280px;height:360px; }
+    .g-card:nth-child(even) { width:220px;height:290px;margin-top:60px; }
+    .g-card:nth-child(3n) { width:340px;height:420px;margin-top:0; }
+    .g-card img { width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease; }
+    .g-card:hover img { transform:scale(1.04); }
+    .g-card-label { position:absolute;bottom:0;left:0;right:0;padding:.9rem 1.1rem;background:linear-gradient(to top,rgba(92,45,62,.75),transparent);color:rgba(255,250,247,.88);font-family:'Cormorant Garamond',serif;font-size:.95rem;font-style:italic;opacity:0;transition:opacity .3s; }
+    .g-card:hover .g-card-label { opacity:1; }
+
+    /* ABOUT */
+    #about { padding:6rem 2rem;background:var(--white); }
+    .about-inner { max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center; }
+    .about-blob { width:100%;aspect-ratio:1;max-width:400px;border-radius:60% 40% 55% 45%/50% 55% 45% 50%;background:linear-gradient(135deg,var(--blush),var(--warm));display:flex;align-items:center;justify-content:center;font-size:6rem;animation:morphBlob 9s ease-in-out infinite;position:relative; }
+    .about-badge { position:absolute;bottom:20px;right:-20px;background:var(--deep);color:#fff;border-radius:16px;padding:.9rem 1.3rem;font-size:.78rem;line-height:1.5;box-shadow:0 10px 30px rgba(192,97,122,.25); }
+    .about-badge strong { display:block;font-family:'Dancing Script',cursive;font-size:1.5rem; }
+    .about-values { margin-top:1.8rem;display:flex;flex-direction:column;gap:.75rem; }
+    .about-value { display:flex;align-items:flex-start;gap:.75rem;font-size:.86rem;color:var(--text);line-height:1.5; }
+    .about-value::before { content:'✦';color:var(--rose);font-size:.65rem;flex-shrink:0;margin-top:.2rem; }
+    .trust-strip { display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem; }
+    .trust-item { background:var(--cream);border:1px solid rgba(232,146,158,.15);border-radius:10px;padding:.5rem 1rem;font-size:.72rem;font-weight:500;color:var(--muted);letter-spacing:.05em; }
+
+    /* TESTIMONIALS */
+    #testimonials { padding:6rem 2rem;background:linear-gradient(160deg,var(--dark) 0%,#3a1826 100%); }
+    .testi-header { text-align:center;margin-bottom:3.5rem; }
+    .testi-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:1100px;margin:0 auto; }
+    .testi-card { background:rgba(255,250,247,.055);border:1px solid rgba(245,198,198,.12);border-radius:20px;padding:2rem;transition:background .3s; }
+    .testi-card:hover { background:rgba(255,250,247,.09); }
+    .testi-stars { color:#F5C6C6;font-size:.8rem;letter-spacing:.12em;margin-bottom:1rem; }
+    .testi-quote { font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;color:rgba(253,246,239,.82);line-height:1.75;margin-bottom:1.5rem; }
+    .testi-author { display:flex;align-items:center;gap:.8rem; }
+    .testi-avatar { width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--blush));display:flex;align-items:center;justify-content:center;font-size:1rem; }
+    .testi-name { font-size:.8rem;font-weight:500;color:var(--cream); }
+    .testi-occasion { font-size:.7rem;color:var(--muted); }
+
+    /* FAQ */
+    #faq { padding:6rem 2rem;background:var(--cream); }
+    .faq-inner { max-width:780px;margin:0 auto; }
+    .faq-header { text-align:center;margin-bottom:3rem; }
+    .faq-item { border-bottom:1px solid rgba(232,146,158,.2);padding:1.3rem 0; }
+    .faq-q { display:flex;justify-content:space-between;align-items:center;font-size:.92rem;font-weight:500;color:var(--text);cursor:pointer;gap:1rem; }
+    .faq-q span { font-size:1.1rem;color:var(--rose);transition:transform .3s;flex-shrink:0; }
+    .faq-item.open .faq-q span { transform:rotate(45deg); }
+    .faq-a { font-size:.84rem;color:var(--muted);line-height:1.8;font-weight:300;max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s; }
+    .faq-item.open .faq-a { max-height:200px;padding-top:.8rem; }
+
+    /* CONTACT */
+    #contact { padding:6rem 2rem;background:var(--warm); }
+    .contact-inner { max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1.4fr;gap:5rem;align-items:start; }
+    .contact-detail { display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.4rem; }
+    .contact-icon { width:40px;height:40px;border-radius:12px;background:var(--blush);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0; }
+    .contact-detail-label { font-size:.67rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem; }
+    .contact-detail-val { font-size:.88rem;color:var(--text); }
+    .contact-detail-val a { color:var(--deep);text-decoration:none; }
+    .order-card { background:var(--white);border-radius:24px;padding:2.5rem;border:1px solid rgba(232,146,158,.15);box-shadow:0 20px 60px rgba(192,97,122,.08); }
+    .order-card h3 { font-family:'Dancing Script',cursive;font-size:1.9rem;color:var(--dark);margin-bottom:.4rem; }
+    .order-card > p { font-size:.83rem;color:var(--muted);margin-bottom:2rem;line-height:1.7; }
+    .form-group { margin-bottom:1.1rem; }
+    .form-group label { display:block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem; }
+    .form-group input,.form-group select,.form-group textarea { width:100%;background:var(--cream);border:1.5px solid rgba(232,146,158,.22);border-radius:12px;padding:.8rem 1rem;font-family:'Jost',sans-serif;font-size:.86rem;color:var(--text);outline:none;transition:border-color .2s;-webkit-appearance:none; }
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus { border-color:var(--rose); }
+    .form-group textarea { resize:vertical;min-height:90px; }
+    .form-row { display:grid;grid-template-columns:1fr 1fr;gap:.9rem; }
+    .social-btns { display:flex;flex-direction:column;gap:.8rem;margin-top:.5rem; }
+    .insta-btn,.fb-btn { display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;border:none;border-radius:14px;padding:.95rem;font-family:'Jost',sans-serif;font-size:.85rem;font-weight:500;letter-spacing:.05em;cursor:pointer;text-decoration:none;transition:opacity .25s,transform .2s; }
+    .insta-btn { background:var(--deep);color:#fff; }
+    .insta-btn:hover { background:var(--dark);transform:translateY(-2px); }
+    .fb-btn { background:transparent;color:var(--deep);border:1.5px solid var(--rose); }
+    .fb-btn:hover { background:var(--rose);color:#fff;transform:translateY(-2px); }
+
+    /* FOOTER */
+    footer { background:var(--cream);border-top:1px solid rgba(74,37,53,.08);padding:3rem 4rem 2rem; }
+    .footer-inner { display:flex;align-items:flex-start;justify-content:space-between;gap:2rem;margin-bottom:2.5rem;flex-wrap:wrap; }
+    .footer-left { flex:1;min-width:200px; }
+    .footer-logo { font-family:'Dancing Script',cursive;font-size:1.5rem;color:var(--text);display:block;margin-bottom:.35rem;opacity:.8; }
+    footer p { font-size:.75rem;color:rgba(74,37,53,.45);font-weight:300;line-height:1.6; }
+    .footer-mid { display:flex;flex-direction:column;gap:.5rem; }
+    .footer-mid a,.footer-right a { font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(74,37,53,.4);text-decoration:none;transition:color .2s;font-weight:500; }
+    .footer-mid a:hover,.footer-right a:hover { color:var(--deep); }
+    .footer-right { display:flex;flex-direction:column;gap:.5rem; }
+    .footer-bottom { display:flex;justify-content:space-between;align-items:center;padding-top:1.5rem;border-top:1px solid rgba(74,37,53,.07);flex-wrap:wrap;gap:.5rem; }
+    .footer-bottom span { font-size:.68rem;color:rgba(74,37,53,.3);letter-spacing:.05em; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+    @keyframes morphBlob { 0%,100%{border-radius:60% 40% 55% 45%/50% 55% 45% 50%} 33%{border-radius:45% 55% 40% 60%/55% 45% 55% 45%} 66%{border-radius:55% 45% 60% 40%/45% 60% 40% 55%} }
+    .reveal { opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease; }
+    .reveal.visible { opacity:1;transform:none; }
+
+    /* RESPONSIVE */
+    @media(max-width:900px){
+      #hero{grid-template-columns:1fr}
+      .hero-left{padding:8rem 2rem 5rem}
+      .hero-info-row{grid-template-columns:1fr;gap:1.5rem}
+      .hero-right{display:none}
+      .about-inner,.contact-inner,.featured-inner{grid-template-columns:1fr;gap:3rem}
+      .testi-grid{grid-template-columns:1fr} .how-grid{grid-template-columns:1fr 1fr} .how-grid::before{display:none}
+      .menu-panel-inner{grid-template-columns:1fr} .menu-col:first-child:not(:last-child){border-right:none;border-bottom:1px solid rgba(232,146,158,.12)}
+      nav{padding:1rem 1.5rem} .nav-links{display:none}
+      .gallery-grid{grid-template-columns:1fr 1fr} .g-item{grid-column:auto!important}
+      .form-row{grid-template-columns:1fr}
+      footer{padding:2rem}
+      .footer-inner{flex-direction:column;gap:1.5rem}
+      .footer-bottom{flex-direction:column;align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+
+
+<nav id="navbar">
+  <a href="#hero" class="nav-logo" aria-label="Creamy Creations">
+    <img src="path/to/logo.png" alt="Creamy Creations Logo">
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">Process</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact" class="nav-cta">Order Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <!-- Left: Editorial typography -->
+  <div class="hero-left">
+    <p class="hero-label">Handcrafted Custom Cakes</p>
+
+    <div class="hero-display">
+      <span class="hero-d1">Creamy</span>
+      <span class="hero-d2">Creations</span>
+    </div>
+    <span class="hero-by">by Mahiya</span>
+
+    <div class="hero-btns">
+      <a href="#contact" class="btn-primary">Order a Cake</a>
+      <a href="#menu" class="btn-outline">Explore Menu</a>
+    </div>
+
+    <!-- Marquee at base of left panel -->
+    <div class="hero-marquee-wrap">
+      <div class="hero-marquee">
+        <span>Lurpak</span><span class="dot">✦</span>
+        <span>Beryl's</span><span class="dot">✦</span>
+        <span>Van Houten</span><span class="dot">✦</span>
+        <span>EverWhip</span><span class="dot">✦</span>
+        <span>Grand'Or</span><span class="dot">✦</span>
+        <span>Master Gourmet</span><span class="dot">✦</span>
+        <span>Philadelphia</span><span class="dot">✦</span>
+        <span>Lotus</span><span class="dot">✦</span>
+
+
+        <span>Lurpak</span><span class="dot">✦</span>
+        <span>Beryl's</span><span class="dot">✦</span>
+        <span>Van Houten</span><span class="dot">✦</span>
+        <span>EverWhip</span><span class="dot">✦</span>
+        <span>Grand'Or</span><span class="dot">✦</span>
+        <span>Master Gourmet</span><span class="dot">✦</span>
+        <span>Philadelphia</span><span class="dot">✦</span>
+        <span>Lotus</span><span class="dot">✦</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Full-bleed photo panel -->
+  <div class="hero-right">
+    <img class="hero-right-img" src="https://images.unsplash.com/photo-1589113705163-688db004aaa9?q=80&w=1287&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Handcrafted cake by Creamy Creations"/>
+    <div class="hero-right-overlay"></div>
+    <div class="hero-right-content">
+      <p class="hero-right-tag">Creamy Creations · Dhaka</p>
+      <p class="hero-right-caption">"Freshly baked from<br/>the finest ingredients<br/>with love."</p>
+      <div class="hero-pill-row">
+        <span class="hero-pill">6+ Years</span>
+        <span class="hero-pill">100% Authentic</span>
+        <span class="hero-pill">3K+ Clients</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="how-header reveal">
+      <p class="section-label" style="color:rgba(245,198,198,.45)">The Process</p>
+      <h2 class="section-title" style="color:rgba(253,246,239,.85)">From Dream to Dessert</h2>
+    </div>
+    <div class="how-grid">
+      <div class="how-step reveal">
+        <div class="how-num">01</div>
+        <h4>DM Your Vision</h4>
+        <p>Reach out on Instagram or Facebook with your cake idea, occasion & date.</p>
+      </div>
+      <div class="how-step reveal">
+        <div class="how-num">02</div>
+        <h4>We Customise</h4>
+        <p>We confirm flavour, design, size & pricing — all personalised for you.</p>
+      </div>
+      <div class="how-step reveal">
+        <div class="how-num">03</div>
+        <h4>We Bake</h4>
+        <p>Made fresh to order using only premium, authentic ingredients.</p>
+      </div>
+      <div class="how-step reveal">
+        <div class="how-num">04</div>
+        <h4>You Celebrate</h4>
+        <p>Pick up or receive your creation — ready to wow your guests.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- MENU -->
+<section id="menu">
+  <div class="container">
+    <div class="menu-header reveal">
+      <p class="section-label">Full Menu</p>
+      <h2 class="section-title">Our Creations & Pricing</h2>
+      <p class="section-body" style="max-width:500px;margin:0 auto">All prices in BDT. We use only premium ingredients throughout every range.</p>
+    </div>
+    <div class="menu-tabs reveal">
+      <button class="tab-btn active" data-tab="whipped">Whipped Cream</button>
+      <button class="tab-btn" data-tab="butter">Butter Cream</button>
+      <button class="tab-btn" data-tab="premium">Premium</button>
+      <button class="tab-btn" data-tab="dream">Mini Dream Cake</button>
+      <button class="tab-btn" data-tab="cheese">Cheese Cake</button>
+      <button class="tab-btn" data-tab="brownie">Brownie</button>
+      <button class="tab-btn" data-tab="tiramisu">Tiramisu</button>
+      <button class="tab-btn" data-tab="cupcakes">Cupcakes</button>
+    </div>
+
+    <!-- WHIPPED CREAM -->
+    <div class="menu-panel active" id="tab-whipped">
+      <div class="menu-panel-inner">
+        <div class="menu-col">
+          <p class="menu-panel-title">Whipped Cream Cakes · TK/Pound</p>
+          <div class="menu-item"><div><p class="item-name">Vanilla Cloud</p><p class="item-desc">Layers of soft vanilla sponge and fluffy whipped cream</p></div><span class="item-price">1120/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Chocolaty Vanilla Harmony</p><p class="item-desc">Vanilla sponge layered with rich chocolate ganache</p></div><span class="item-price">1280/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Black Forest</p><p class="item-desc">Chocolate sponge, whipped cream, and cherry filling</p></div><span class="item-price">1270/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Ultimate Chocolate</p><p class="item-desc">For the true chocoholic — deep, rich, authentic dark chocolate</p></div><span class="item-price">1340/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Red Velvet</p><p class="item-desc">Gentle sponge in deep red hues with cream cheese frosting</p></div><span class="item-price">1530/-</span></div>
+        </div>
+        <div class="menu-col">
+          <p class="menu-panel-title">&nbsp;</p>
+          <div class="menu-item"><div><p class="item-name">Chocolate Mocha</p><p class="item-desc">Chocolate sponge kissed with coffee & dark chocolate ganache</p></div><span class="item-price">1380/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Chocolate with Berries</p><p class="item-desc">Chocolate ganache paired with fresh strawberry or blueberry pulp</p></div><span class="item-price">1490/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Butterscotch Bliss</p><p class="item-desc">Golden sponge with whipped cream and caramelized crunch</p></div><span class="item-price">1280/-</span></div>
+        </div>
+      </div>
+      <div class="menu-note-bar">We use EverWhip Cream throughout our whipped cream range</div>
+    </div>
+
+    <!-- BUTTER CREAM -->
+    <div class="menu-panel" id="tab-butter">
+      <div class="menu-panel-inner">
+        <div class="menu-col">
+          <p class="menu-panel-title">Butter Cream Cakes · TK/Pound</p>
+          <div class="menu-item"><div><p class="item-name">Vanilla Charm</p><p class="item-desc">Layers of soft vanilla sponge and silky buttercream</p></div><span class="item-price">1350/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Ultimate Chocolate</p><p class="item-desc">Rich chocolate ganache layers wrapped in luscious buttercream</p></div><span class="item-price">1780/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Chocolate Mocha</p><p class="item-desc">Bold coffee meets dark cocoa — balanced sweetness and creamy texture</p></div><span class="item-price">1540/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Opera Cake</p><p class="item-desc">Espresso, chocolate ganache & silky coffee buttercream</p></div><span class="item-price">1860/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Red Velvet</p><p class="item-desc">Gentle red sponge with cream cheese frosting & soft buttercream</p></div><span class="item-price">1750/-</span></div>
+        </div>
+        <div class="menu-col">
+          <p class="menu-panel-title">&nbsp;</p>
+          <div class="menu-item"><div><p class="item-name">Butterscotch Glow</p><p class="item-desc">Golden sponge infused with caramel notes and creamy butter layers</p></div><span class="item-price">1680/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Chocolate with Berries</p><p class="item-desc">Rich chocolate sponge with fresh berries and chocolate ganache</p></div><span class="item-price">1770/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Blueberry / Strawberry Dream</p><p class="item-desc">Soft sponge with fresh berry filling and cream cheese frosting</p></div><span class="item-price">1690/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Peanut Butter Fantasy</p><p class="item-desc">Authentic peanut butter filling with roasted nut crunch</p></div><span class="item-price">1630/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Lemon Blueberry Cake</p><p class="item-desc">Soft lemon sponge layered with lemon curd and blueberry pulp</p></div><span class="item-price">1720/-</span></div>
+        </div>
+      </div>
+      <div class="menu-note-bar">Farm Fresh Butter & Lurpak ✦ Additional charges may apply for Lurpak</div>
+    </div>
+
+    <!-- PREMIUM -->
+    <div class="menu-panel" id="tab-premium">
+      <div class="menu-panel-inner">
+        <div class="menu-col">
+          <p class="menu-panel-title">Premium Section · TK/kg</p>
+          <div class="menu-item"><div><p class="item-name">Vanilla Moist Delight</p><p class="item-desc">Layers of soft vanilla sponge and silky buttercream</p></div><span class="item-price">3350/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Ultimate Moist Chocolate</p><p class="item-desc">Deep chocolate layers wrapped in luscious buttercream</p></div><span class="item-price">3680/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Chocolate Nut Symphony</p><p class="item-desc">Bold coffee meets dark cocoa — balanced, soft, and creamy</p></div><span class="item-price">3840/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Carrot Cream Bliss</p><p class="item-desc">Espresso, chocolate ganache and coffee buttercream layers</p></div><span class="item-price">3400/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Biscoff Caramel Crave</p><p class="item-desc">Sponge layered with cream cheese frosting and soft buttercream</p></div><span class="item-price">3550/-</span></div>
+        </div>
+        <div class="menu-col">
+          <p class="menu-panel-title">&nbsp;</p>
+          <div class="menu-item"><div><p class="item-name">Raffaello Delight</p><p class="item-desc">Golden sponge infused with caramel notes and creamy butter layers</p></div><span class="item-price">3840/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Double Chocolate Indulgence</p><p class="item-desc">Rich chocolate sponge with berries and buttercream — tangy & sweet</p></div><span class="item-price">3880/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Triple Chocolate Fantasy</p><p class="item-desc">Rich chocolate paired with fresh blueberry and light cream</p></div><span class="item-price">4290/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Nutella Chocolate Temptation</p><p class="item-desc">Rich chocolate with fresh blueberry and light cream layers</p></div><span class="item-price">4180/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Red Velvet</p><p class="item-desc">Golden sponge with caramel notes and creamy butter layers</p></div><span class="item-price">4050/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Kunafa Cake</p><p class="item-desc">Rich chocolate paired with fresh blueberry filling and light cream</p></div><span class="item-price">3970/-</span></div>
+        </div>
+      </div>
+      <div class="menu-note-bar">Rich Butter-Based Cake with Premium Dark Chocolate & Premium Fillings</div>
+    </div>
+
+    <!-- DREAM CAKE -->
+    <div class="menu-panel" id="tab-dream">
+      <div class="menu-panel-inner single">
+        <div class="menu-col">
+          <p class="menu-panel-title">Mini Dream Cake · TK/500gm</p>
+          <div class="menu-item"><div><p class="item-name">Chocolate Temptation</p><p class="item-desc">Chocolate base layered with rich ganache and creamy mousse, finished with a dusting of cocoa</p></div><span class="item-price">920/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Nutty Caramel Dream</p><p class="item-desc">Moist caramel-infused cake crowned with layers of nutty cream and smooth caramel glaze</p></div><span class="item-price">1130/-</span></div>
+        </div>
+      </div>
+      <div class="menu-note-bar">We use Beryl's & Van Houten Chocolate</div>
+    </div>
+
+    <!-- CHEESE CAKE -->
+    <div class="menu-panel" id="tab-cheese">
+      <div class="menu-panel-inner">
+        <div class="menu-col">
+          <p class="menu-panel-title">Cheese Cakes · TK</p>
+          <div class="menu-item"><div><p class="item-name">Classic Cheese</p><p class="item-desc">Smooth, rich cheesecake with cream cheese on a buttery biscuit base</p></div><span class="item-price">2280/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Burnt Basque</p><p class="item-desc">Baked at high heat for a golden, caramelized top and custard-like centre</p></div><span class="item-price">2600/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Strawberry Kiss</p><p class="item-desc">Tender cocoa-red base topped with signature cream cheese frosting</p></div><span class="item-price">2560/-</span></div>
+        </div>
+        <div class="menu-col">
+          <p class="menu-panel-title">&nbsp;</p>
+          <div class="menu-item"><div><p class="item-name">Oreo Crunch</p><p class="item-desc">Crushed Oreo cookie base with smooth cheesecake filling and bits of Oreo inside</p></div><span class="item-price">2480/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Biscoff Cheesecake</p><p class="item-desc">Biscoff biscuit base layered with Biscoff spread, topped with caramel drizzle and cookie crumbs</p></div><span class="item-price">2380/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Nutella Silk</p><p class="item-desc">Chocolate biscuit base with Nutella-blended filling, thick Nutella cream and chocolate shavings</p></div><span class="item-price">2350/-</span></div>
+        </div>
+      </div>
+      <div class="menu-note-bar">Beryl's & Van Houten Chocolate · Lurpak CreamCheese</div>
+    </div>
+
+    <!-- BROWNIE -->
+    <div class="menu-panel" id="tab-brownie">
+      <div class="menu-panel-inner single">
+        <div class="menu-col">
+          <p class="menu-panel-title">Brownies · TK (8-inch unless noted)</p>
+          <div class="menu-item"><div><p class="item-name">Classic Fudge</p><p class="item-desc">Rich cocoa, authentic butter, and dark chocolate — our classic 8-inch beauty</p></div><span class="item-price">1440/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Dark Chocolate Fudge</p><p class="item-desc">Dark chocolate ganache with chocolate chunks on top</p></div><span class="item-price">1750/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Oreo Cheesecake Brownie</p><p class="item-desc">8-inch brownie with cream cheese and Oreo chunks on top</p></div><span class="item-price">1570/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Red Velvet Cheesecake Brownie</p><p class="item-desc">8-inch brownie with cream cheese and Oreo chunk topping</p></div><span class="item-price">1650/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Celebration Brownie</p><p class="item-desc">12-inch sharing beauty — same deep richness and dark chocolate warmth, made to celebrate</p></div><span class="item-price">3090/-</span></div>
+        </div>
+      </div>
+      <div class="menu-note-bar">Beryl's & Van Houten Chocolate · Lurpak Butter · Extra toppings available at additional charge</div>
+    </div>
+
+    <!-- TIRAMISU -->
+    <div class="menu-panel" id="tab-tiramisu">
+      <div class="menu-panel-inner single">
+        <div class="menu-col">
+          <p class="menu-panel-title">Tiramisu</p>
+          <div class="menu-item"><div><p class="item-name">Tiramisu Bliss – 500gm</p><p class="item-desc">Delicate ladyfingers infused with rich coffee, layered generously with smooth cream cheese filling</p></div><span class="item-price">1050/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Tiramisu Bliss – 1kg</p><p class="item-desc">Delicate ladyfingers infused with rich coffee, layered generously with smooth cream cheese filling</p></div><span class="item-price">1950/-</span></div>
+        </div>
+      </div>
+      <div class="menu-note-bar">We use Beryl's & Van Houten Chocolate</div>
+    </div>
+
+    <!-- CUPCAKES -->
+    <div class="menu-panel" id="tab-cupcakes">
+      <div class="menu-panel-inner single">
+        <div class="menu-col">
+          <p class="menu-panel-title">Cupcakes · TK/dozen</p>
+          <div class="menu-item"><div><p class="item-name">Vanilla Whisper</p><p class="item-desc">Soft golden sponge crowned with creamy vanilla frosting</p></div><span class="item-price">980/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Chocolate Dream</p><p class="item-desc">Rich cocoa and dark chocolate folded into silky frosting</p></div><span class="item-price">1180/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Red Velvet</p><p class="item-desc">Tender cocoa-red base topped with our signature cream cheese frosting</p></div><span class="item-price">1240/-</span></div>
+          <div class="menu-item"><div><p class="item-name">Flavor of Your Cravings</p><p class="item-desc">Choose your desired flavor — we'll make it happen just for you</p></div><span class="item-price">1100–1500/-</span></div>
+        </div>
+      </div>
+      <div class="menu-note-bar">Extra toppings available · Custom toppers at additional charge</div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <div>
+      <p class="section-label">Cakefolio</p>
+      <h2 class="section-title">A glimpse of What We Do</h2>
+    </div>
+    <a href="https://www.instagram.com/creamy_creations.bd" target="_blank" class="btn-outline">See More on Instagram</a>
+  </div>
+  <div class="gallery-scroll-track" id="galleryTrack">
+    <div class="g-card">
+      <img src="https://images.unsplash.com/photo-1529635958611-473523f87664?q=80&w=1288&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Wedding Cake"/>
+      <span class="g-card-label">Wedding Cake</span>
+    </div>
+    <div class="g-card">
+      <img src="https://images.unsplash.com/photo-1726828952313-385d63df2514?q=80&w=1288&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Birthday Cake"/>
+      <span class="g-card-label">Birthday Cake</span>
+    </div>
+    <div class="g-card">
+      <img src="https://images.unsplash.com/photo-1557803056-4acbacad87d2?q=80&w=1287&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Custom Cake"/>
+      <span class="g-card-label">Custom Themed</span>
+    </div>
+    <div class="g-card">
+      <img src="https://images.unsplash.com/photo-1706966371478-11d2ef5657c8?q=80&w=1364&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Cupcakes"/>
+      <span class="g-card-label">Cupcakes</span>
+    </div>
+    <div class="g-card">
+      <img src="https://images.unsplash.com/photo-1673551494394-23b13e77e58b?q=80&w=1287&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Cheesecake"/>
+      <span class="g-card-label">Cheesecake</span>
+    </div>
+    <div class="g-card">
+      <img src="https://images.unsplash.com/photo-1515037893149-de7f840978e2?q=80&w=1294&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Brownie"/>
+      <span class="g-card-label">Brownie</span>
+    </div>
+    <div class="g-card">
+      <img src="https://images.unsplash.com/photo-1639744211487-b27e3551b07c?q=80&w=1335&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Tiramisu"/>
+      <span class="g-card-label">Tiramisu</span>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="faq-inner container">
+    <div class="faq-header reveal">
+      <p class="section-label">Got Questions?</p>
+      <h2 class="section-title">Frequently Asked</h2>
+    </div>
+    <div class="faq-item reveal"><div class="faq-q">How far in advance should I order? <span>+</span></div><div class="faq-a">We recommend at least 5–7 days in advance for custom cakes. For wedding cakes or large orders, please reach out 2–3 weeks ahead to ensure availability.</div></div>
+    <div class="faq-item reveal"><div class="faq-q">How do I place an order? <span>+</span></div><div class="faq-a">Send us a DM on Instagram or message us on Facebook. Tell us your occasion, desired cake, size, and date — we'll take it from there!</div></div>
+    <div class="faq-item reveal"><div class="faq-q">Can I fully customise my cake design? <span>+</span></div><div class="faq-a">Absolutely! Every cake is made to order. You can customise the flavour, design, colour palette, theme, and size. Share a reference image and we'll bring your vision to life.</div></div>
+    <div class="faq-item reveal"><div class="faq-q">What premium ingredients do you use? <span>+</span></div><div class="faq-a">We only use Lurpak, Farm Fresh butter, Beryl's & Van Houten chocolate, Everwhip cream, and Lurpak cream cheese. No compromises on quality, ever.</div></div>
+    <div class="faq-item reveal"><div class="faq-q">Do you offer delivery? <span>+</span></div><div class="faq-a">We offer both pickup and local delivery options. Delivery availability and charges depend on your location — please confirm when placing your order.</div></div>
+    <div class="faq-item reveal"><div class="faq-q">How are cakes priced — per pound or per cake? <span>+</span></div><div class="faq-a">Butter Cream and Whipped Cream cakes are TK/pound. Cheesecakes, Brownies and Tiramisu are per piece/box. Premium cakes are per kg. We'll give you a full quote based on your size at the time of order.</div></div>
+    <div class="faq-item reveal"><div class="faq-q">Does customization require an additional cost? <span>+</span></div><div class="faq-a">There will be additional costs added for custom designs or flavours based on the complexity and materials required.</div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="padding:0;background:var(--warm)">
+  <div style="max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;min-height:480px">
+
+    <!-- LEFT: Brand promise panel -->
+    <div class="reveal" style="background:var(--dark);padding:5rem 4rem;display:flex;flex-direction:column;justify-content:center;border-radius:0">
+      <p style="font-size:.67rem;letter-spacing:.28em;text-transform:uppercase;color:var(--blush);margin-bottom:.9rem">Ready to Order?</p>
+      <h2 style="font-family:'Dancing Script',cursive;font-size:clamp(2.2rem,4vw,3.2rem);color:var(--cream);line-height:1.15;margin-bottom:1.4rem">Every Cake is<br/>Made Just for You</h2>
+      <p style="font-size:.88rem;color:rgba(253,246,239,.6);line-height:1.9;font-weight:300;margin-bottom:2.5rem;max-width:360px">
+        No mass production. No shortcuts. We take each order personally and craft your cake fresh from premium ingredients — exactly to your vision.
+      </p>
+
+      <!-- Promise items -->
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(245,198,198,.1);border:1px solid rgba(245,198,198,.2);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0">🧈</div>
+          <p style="font-size:.82rem;color:rgba(253,246,239,.7);font-weight:300">Lurpak · Beryl's · Van Houten · Everwhip — only the finest</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(245,198,198,.1);border:1px solid rgba(245,198,198,.2);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0">🕐</div>
+          <p style="font-size:.82rem;color:rgba(253,246,239,.7);font-weight:300">5–7 days lead time · 2–3 weeks for weddings</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(245,198,198,.1);border:1px solid rgba(245,198,198,.2);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0">📦</div>
+          <p style="font-size:.82rem;color:rgba(253,246,239,.7);font-weight:300">Delivery inside Dhaka & pickup both available</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: How to order + CTA -->
+    <div class="reveal" style="background:var(--white);padding:5rem 4rem;display:flex;flex-direction:column;justify-content:center">
+      <p style="font-size:.67rem;letter-spacing:.28em;text-transform:uppercase;color:var(--rose);margin-bottom:.9rem">How It Works</p>
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:var(--dark);margin-bottom:2rem;font-weight:600;line-height:1.3">Three steps to your<br/>desired cake</h3>
+
+      <div style="display:flex;flex-direction:column;gap:0;margin-bottom:2.5rem">
+        <div style="display:flex;gap:1.2rem;padding-bottom:1.6rem;position:relative">
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:600;flex-shrink:0">1</div>
+            <div style="width:1px;flex:1;background:rgba(232,146,158,.25);margin-top:.4rem"></div>
+          </div>
+          <div style="padding-top:.4rem">
+            <p style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:.25rem">Send us a DM</p>
+            <p style="font-size:.78rem;color:var(--muted);line-height:1.6;font-weight:300">Share your occasion, date, cake idea and any reference images you love.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:1.2rem;padding-bottom:1.6rem;position:relative">
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:600;flex-shrink:0">2</div>
+            <div style="width:1px;flex:1;background:rgba(232,146,158,.25);margin-top:.4rem"></div>
+          </div>
+          <div style="padding-top:.4rem">
+            <p style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:.25rem">We confirm & quote</p>
+            <p style="font-size:.78rem;color:var(--muted);line-height:1.6;font-weight:300">We'll discuss flavour, design, sizing and provide a personalised price.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:1.2rem">
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:600;flex-shrink:0">3</div>
+          <div style="padding-top:.4rem">
+            <p style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:.25rem">We bake & deliver</p>
+            <p style="font-size:.78rem;color:var(--muted);line-height:1.6;font-weight:300">Your cake is freshly made and ready for pickup or delivery on your date.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:.75rem">
+        <a href="https://www.instagram.com/creamy_creations.bd" target="_blank" class="insta-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          Order via Instagram
+        </a>
+        <a href="https://www.facebook.com/share/18ZchHxzXX/" target="_blank" class="fb-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+          Order via Facebook
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-left">
+      <span class="footer-logo">Creamy Creations</span>
+      <p>Freshly baked from the finest ingredients with love.</p>
+    </div>
+    <div class="footer-mid">
+      <a href="#how">Process</a>
+      <a href="#menu">Menu</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Order</a>
+    </div>
+    <div class="footer-right">
+      <a href="https://www.instagram.com/creamy_creations.bd" target="_blank">Instagram</a>
+      <a href="https://www.facebook.com/share/18ZchHxzXX/" target="_blank">Facebook</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2019 Creamy Creations</span>
+    <span>Orders via Instagram or Facebook DM</span>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{ mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'; });
+  (function animateRing(){ rx+=(mx-rx)*.14;ry+=(my-ry)*.14;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animateRing); })();
+
+  // Nav shrink
+  window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',scrollY>60));
+
+  // Scroll reveal
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach((e,i)=>{ if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*70);obs.unobserve(e.target);} });
+  },{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+  // Gallery drag scroll
+  const track = document.getElementById('galleryTrack');
+  if(track){ let isDown=false,startX,scrollLeft; track.addEventListener('mousedown',e=>{isDown=true;startX=e.pageX-track.offsetLeft;scrollLeft=track.scrollLeft;}); track.addEventListener('mouseleave',()=>isDown=false); track.addEventListener('mouseup',()=>isDown=false); track.addEventListener('mousemove',e=>{if(!isDown)return;e.preventDefault();const x=e.pageX-track.offsetLeft;track.scrollLeft=scrollLeft-(x-startX)*1.5;}); }
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.menu-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // FAQ
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    item.querySelector('.faq-q').addEventListener('click',()=>{
+      const open=item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+      if(!open)item.classList.add('open');
+    });
+  });
+</script>
+</body>
+</html>
